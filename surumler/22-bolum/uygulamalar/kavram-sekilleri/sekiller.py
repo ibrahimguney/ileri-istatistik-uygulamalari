@@ -208,8 +208,11 @@ def roc():
     pos, neg = p[y == 1], p[y == 0]
     auc = float(np.mean((pos[:, None] > neg) + .5 * (pos[:, None] == neg)))
     figure, ax = plt.subplots(figsize=(4.4, 4.0), constrained_layout=True)
-    ax.fill_between(fpr, 0, tpr, step="post", color=BORDO, alpha=.10, lw=0)
-    ax.step(fpr, tpr, where="post", color=BORDO, lw=2.2, label=f"Lojistik model, AUC = {auc:.4f}")
+    # Eşit olasılıklı gruplar doğrusal birleştirilir; böylece alan, bağlara yarım
+    # puan veren AUC ile aynı olur (yamuk kuralı).
+    assert abs(np.trapezoid(tpr, fpr) - auc) < 1e-12
+    ax.fill_between(fpr, 0, tpr, color=BORDO, alpha=.10, lw=0)
+    ax.plot(fpr, tpr, color=BORDO, lw=2.2, label=f"Lojistik model, AUC = {auc:.4f}")
     ax.plot([0, 1], [0, 1], color=GRI, ls="--", lw=1, label="Şans düzeyi (AUC = .5)")
     for c, isaret in [(.30, "o"), (.50, "s")]:
         duy, ozg = (pos >= c).mean(), 1 - (neg >= c).mean()
