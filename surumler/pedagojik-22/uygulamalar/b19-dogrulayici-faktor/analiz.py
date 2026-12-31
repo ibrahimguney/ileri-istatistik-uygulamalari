@@ -4,7 +4,6 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scipy
@@ -285,21 +284,8 @@ def main():
     results["descriptives"] = {"mean": raw.mean().round(6).to_dict(), "sd": raw.std(ddof=1).round(6).to_dict(),
                                "women_share": float((source["gender"] == 2).mean()), "age_mean": float(source["age"].mean())}
     (output / "ozet.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10})
-    figure, axis = plt.subplots(figsize=(6.4, 3.6), constrained_layout=True)
-    for offset, prefix in [(0, "A"), (5, "C")]:
-        positions = np.arange(offset, offset + 5)
-        estimates = [main_info["items"][position]["loading_std"] for position in positions]
-        errors = [stats.norm.ppf(.975) * main_info["items"][position]["loading_std_se"] for position in positions]
-        axis.errorbar(positions, estimates, yerr=errors, fmt="o", capsize=4, label=prefix,
-                      color="#781e2d" if prefix == "A" else "#3c3c41")
-    axis.axhline(0, color="gray", linewidth=.7)
-    axis.set(xticks=np.arange(10), xticklabels=names, ylabel="Standart yük ve yaklaşık %95 GA", xlabel="Madde", title="M1, yarım B (n = 1316): model temelli, sağlam olmayan aralıklar")
-    axis.legend()
-    figures = directory.parent.parent / "assets_figures"
-    figures.mkdir(exist_ok=True)
-    figure.savefig(figures / "b15-yuk-araliklari.pdf", metadata={"CreationDate": None, "ModDate": None})
-    plt.close(figure)
+    from sekiller import ciz
+    ciz(output, directory.parent.parent / "assets_figures")
     assert source_path.read_bytes() == original
     print(json.dumps(results, indent=2))
     print("Doğrulama başarılı: türevler, çoklu başlangıç, iki optimizer, bilgi matrisi ve uyum hesapları.")
