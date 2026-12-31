@@ -4,7 +4,6 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scipy
@@ -196,29 +195,8 @@ def main():
                "PCA_two_component_fraction": float(spectrum(correlation)[:2].sum() / 10),
                "versions": {"numpy": np.__version__, "pandas": pd.__version__, "scipy": scipy.__version__, "statsmodels": statsmodels.__version__}}
     (output / "ozet.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10})
-    figure, axes = plt.subplots(1, 2, figsize=(6.4, 3.5), constrained_layout=True)
-    positions = np.arange(1, 11)
-    for axis, label in zip(axes, ["PCA", "SMC"]):
-        axis.plot(positions, parallel[label]["observed"], "o-", color="#781e2d", label="Gözlenen")
-        axis.plot(positions, parallel[label]["reference95"], "s--", color="#c49b5c", label="Permütasyon %95")
-        axis.set(xlabel="Sıralı özdeğer", ylabel="Özdeğer", title=label + (": köşegen 1" if label == "PCA" else ": köşegen SMC"), xticks=[1, 3, 5, 7, 9])
-        axis.axhline(0, color="gray", linewidth=.5)
-        axis.legend(fontsize=8)
-    figures = directory.parent.parent / "assets_figures"
-    figures.mkdir(exist_ok=True)
-    figure.savefig(figures / "b14-paralel-analiz.pdf", metadata={"CreationDate": None, "ModDate": None})
-    plt.close(figure)
-    figure, axes = plt.subplots(1, 2, figsize=(6.4, 4.0), constrained_layout=True)
-    for axis, matrix, title in zip(axes, [pattern, structure], ["Örüntü", "Yapı"]):
-        image = axis.imshow(matrix, cmap="RdBu_r", vmin=-1, vmax=1, aspect="auto")
-        axis.set(yticks=np.arange(10), yticklabels=names, xticks=[0, 1], xticklabels=["A", "C"], title=title)
-        for row in range(10):
-            for column in range(2):
-                axis.text(column, row, f"{matrix[row, column]:.2f}", ha="center", va="center", color="white" if abs(matrix[row, column]) > .6 else "black")
-    figure.colorbar(image, ax=axes, shrink=.75)
-    figure.savefig(figures / "b14-oruntu-yapi.pdf", metadata={"CreationDate": None, "ModDate": None})
-    plt.close(figure)
+    from sekiller import ciz
+    ciz(results, directory.parent.parent / "assets_figures")
     assert source_path.read_bytes() == source_bytes
     print(json.dumps(results, indent=2))
     print("Doğrulama başarılı: KMO/SMC, PAF, rotasyon, yeniden üretilen korelasyon ve paralel analiz.")
