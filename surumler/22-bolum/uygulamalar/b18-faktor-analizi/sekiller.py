@@ -63,6 +63,23 @@ def paralel_analiz(parallel, hedef):
     plt.close(figure)
 
 
+def _parlaklik(rgb):
+    kanal = [c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4 for c in rgb[:3]]
+    return .2126 * kanal[0] + .7152 * kanal[1] + .0722 * kanal[2]
+
+
+def _yazi_bicimi(zemin, koyu):
+    """Zemine göre yazı rengi. WCAG 4.5:1 kontrastı beyaz veya koyu yazıyla sağlanamıyorsa
+    (orta tonlar) koyu yazı beyaz bir zemin kutusu içinde verilir."""
+    from matplotlib.colors import to_rgb
+    lz, lk = _parlaklik(zemin), _parlaklik(to_rgb(koyu))
+    beyaz = 1.05 / (lz + .05)
+    koyu_oran = (max(lz, lk) + .05) / (min(lz, lk) + .05)
+    if max(beyaz, koyu_oran) >= 4.5:
+        return {"color": "white" if beyaz > koyu_oran else koyu}
+    return {"color": koyu, "bbox": {"boxstyle": "round,pad=.15", "facecolor": "white", "edgecolor": "none"}}
+
+
 def oruntu_yapi(pattern, structure, phi, names, hedef):
     _stil()
     pattern, structure = np.asarray(pattern), np.asarray(structure)
@@ -77,7 +94,7 @@ def oruntu_yapi(pattern, structure, phi, names, hedef):
                 strong = column == primary
                 axis.text(column, row, f"{value:.2f}".replace("0.", ".", 1).replace("-.", "−."), ha="center", va="center",
                           fontsize=9.5 if strong else 8.5, fontweight="bold" if strong else "normal",
-                          color="white" if abs(value) > .55 else (KOMUR if strong else GRI))
+                          **_yazi_bicimi(image.cmap(image.norm(value)), KOMUR if strong else GRI))
             axis.add_patch(Rectangle((primary - .5, row - .5), 1, 1, fill=False, edgecolor=KOMUR, linewidth=1.1))
         axis.axhline(4.5, color=KOMUR, linewidth=1.6)
         axis.set_xticks([0, 1], ["Faktör A", "Faktör C"])
